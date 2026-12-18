@@ -2,11 +2,11 @@
 
 Offline handwriting practice for Android tablets. Use a pen or finger to trace colorful letters and digits, watch the strokes, and practice ten short English words.
 
-<img src="docs/digit.png" width="310" alt="The example hand draws five">
+<img src="docs/lowercase.png" width="310" alt="Lowercase a between the midline and baseline">
 
 ## Practice
 
-- Choose **ABC** or **abc** to practice all 26 letters in either case. Numbers mark the starts and arrows show direction. Tap **A – Z** or **a – z** to jump to a letter.
+- Choose **ABC** or **abc** to practice all 26 letters in either case. Each stroke earns a check at 72% coverage after a pen lift. Numbers mark the starts and arrows show direction. Tap **A – Z** or **a – z** to jump to a letter.
 - Choose **123** for numbers. Select a digit with **0 – 9** or use **Next** and **Back**. Each prompt says “Draw the number…” and **Hear it** repeats it. A progress bar and a check on each completed stroke show what is left. Each stroke needs 72% coverage after lifting the pen. Multiple attempts count together, in any order.
 - Check **Example** to hear the name and watch a finger trace each stroke. **Replay** repeats the demonstration. Start writing to take over immediately.
 - Choose **Words** and tap **Pick** to select cat, sun, fish, dog, moon, bee, frog, star, pig, or cake. Trace the word to make its picture bounce. Use **Undo** to retry a stroke or **Clear** to start over.

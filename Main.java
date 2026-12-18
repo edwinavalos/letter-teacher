@@ -51,7 +51,7 @@ public class Main extends Activity {
     "-155 0 -155 420/-155 0 155 420/155 0 155 420",
     "0 0 C -238 0 -238 420 0 420 C 238 420 238 0 0 0",
     "-125 0 -125 420/-125 0 9 0 C 194 0 194 225 9 225 -125 225",
-    "0 0 C -238 0 -238 420 0 420 C 238 420 238 0 0 0/50 308 198 445",
+    "0 0 C -238 0 -238 420 0 420 C 238 420 238 0 0 0/50 308 198 420",
     "-130 0 -130 420/-130 0 7 0 C 189 0 189 215 7 215 -130 215/0 215 166 420",
     "137 55 C 34 -67 -198 34 -113 145 C -57 218 144 193 144 314 C 144 427 -54 463 -150 365",
     "-171 0 171 0/0 0 0 420",
@@ -161,13 +161,25 @@ public class Main extends Activity {
     }
 
     void check() {
-      if ((!word && !numbers) || won) return;
+      if (won) return;
       ArrayList<float[]> drawn = new ArrayList<>();
       for (Path path : ink) {
         PathMeasure pm = new PathMeasure(path, false);
         for (float d = 0; d < pm.getLength(); d += 4) {
-          float[] xy = new float[2];
+          float[] xy = new float[3];
           pm.getPosTan(d, xy, null);
+          // Avoid awarding two strokes for the same ink along shared curves
+          // (notably the bowl and stem of a). Allow ties at crossings.
+          xy[2] = 24 * 24;
+          if (!word && !numbers && guides.size() > 1) {
+            for (float[] group : samples) {
+              for (int k = 0; k < group.length; k += 2) {
+                float x = group[k] - xy[0], y = group[k + 1] - xy[1];
+                xy[2] = Math.min(xy[2], x * x + y * y);
+              }
+            }
+            xy[2] = (float) Math.pow(Math.sqrt(xy[2]) + 4, 2);
+          }
           drawn.add(xy);
         }
       }
@@ -175,13 +187,13 @@ public class Main extends Activity {
       // stroke should not veto the rest of the child's work.
       int[] hits = new int[complete.length], total = new int[complete.length];
       for (int i = 0; i < samples.size(); i++) {
-        int letter = numbers ? i : owners.get(i);
+        int letter = word ? owners.get(i) : i;
         float[] group = samples.get(i);
         for (int k = 0; k < group.length; k += 2) {
           total[letter]++;
           for (float[] xy : drawn) {
             float x = group[k] - xy[0], y = group[k + 1] - xy[1];
-            if (x * x + y * y <= 24 * 24) {
+            if (x * x + y * y <= Math.min(24 * 24, xy[2])) {
               hits[letter]++;
               break;
             }
@@ -191,7 +203,7 @@ public class Main extends Activity {
       int matched = 0, possible = 0;
       won = true;
       for (int i = 0; i < complete.length; i++) {
-        int target = (int) Math.ceil(total[i] * (numbers ? .72 : .60));
+        int target = (int) Math.ceil(total[i] * (word ? .60 : .72));
         complete[i] = target > 0 && hits[i] >= target;
         matched += Math.min(hits[i], target);
         possible += target;
@@ -286,6 +298,50 @@ public class Main extends Activity {
       }
     }
 
+    // Ruling uses the outside of the colored pen, not the path center.
+    int baseline, midline, headline;
+    float penWidth;
+
+    void fitGlyph(ArrayList<Path> strokes, char glyph, float center, float size) {
+      float top = Float.POSITIVE_INFINITY, bottom = Float.NEGATIVE_INFINITY;
+      for (Path stroke : strokes) {
+        float[] points = stroke.approximate(.1f);
+        for (int i = 2; i < points.length; i += 3) {
+          top = Math.min(top, points[i]);
+          bottom = Math.max(bottom, points[i]);
+        }
+      }
+      boolean lowercase = lower || word;
+      boolean tall = lowercase && "bdfhklt".indexOf(glyph) >= 0;
+      boolean dotted = glyph == 'i' || glyph == 'j';
+      boolean tail = "gjpqy".indexOf(glyph) >= 0;
+      float inset = penWidth / 2 + 1;
+      // Fit the main body between the midline and baseline. Keep dots,
+      // ascenders and descenders independent of that height.
+      float from = lowercase && (tall || dotted) ? 210 : top;
+      float to = tail ? 420 : bottom;
+      float y0 = (lowercase ? midline : headline) + inset;
+      float y1 = baseline - inset;
+      float sy = (y1 - y0) / (to - from);
+      for (Path path : strokes) {
+        Matrix mat = new Matrix();
+        float vertical = sy, offset = y0 - from * sy;
+        if (tall) {
+          float[] coords = path.approximate(.1f);
+          float min = Float.POSITIVE_INFINITY;
+          for (int k = 2; k < coords.length; k += 3) min = Math.min(min, coords[k]);
+          if (min < 150) {
+            float apex = headline + inset + (glyph == 't' ? size * 65 : 0);
+            vertical = (y1 - apex) / (to - top);
+            offset = apex - top * vertical;
+          }
+        }
+        mat.setScale(size, vertical);
+        mat.postTranslate(center, offset);
+        path.transform(mat);
+      }
+    }
+
     void load() {
       guides.clear();
       ink.clear();
@@ -297,7 +353,7 @@ public class Main extends Activity {
       samples.clear();
       String v = value();
       coverage = 0;
-      complete = new boolean[numbers ? digits[digit].split("/").length : v.length()];
+
       centers = new float[v.length()];
       // Use the actual guide widths to keep narrow letters close to their neighbors.
       float[] widths = new float[v.length()];
@@ -308,13 +364,18 @@ public class Main extends Activity {
           total += widths[j];
         }
       }
-      float size = word ? (v.length() == 4 ? .39f : .49f) : lower ? .83f : 1;
+      baseline = word ? 628 : lower ? 620 : 726;
+      midline = word ? (v.length() == 4 ? 530 : 510) : lower ? 430 : 488;
+      headline = 2 * midline - baseline;
+      penWidth = word ? 23 : lower ? 42 : 54;
+      float size = word ? (v.length() == 4 ? .37f : .46f) : lower ? .71f : 1;
       float gap = word ? Math.min(94, (610 - total * size) / (v.length() - 1)) : 0;
       float left = 360 - (total * size + gap * (v.length() - 1)) / 2;
       for (int j = 0; j < v.length(); j++) {
         float center = left + widths[j] * size / 2;
         centers[j] = center;
         left += widths[j] * size + gap;
+        ArrayList<Path> strokes = new ArrayList<>();
         int idx = word ? v.charAt(j) - 97 : n;
         for (String s :
             (numbers ? digits[digit] : (word || lower ? small : letters)[idx]).split("/")) {
@@ -333,10 +394,10 @@ public class Main extends Activity {
                   sc.nextInt());
             } else path.lineTo(sc.nextInt(), sc.nextInt());
           }
-          Matrix mat = new Matrix();
-          mat.setScale(size, size);
-          mat.postTranslate(word ? center : 360, word ? 624 - 420 * size : lower ? 280 : 288);
-          path.transform(mat);
+          strokes.add(path);
+        }
+        fitGlyph(strokes, v.charAt(j), word ? center : 360, size);
+        for (Path path : strokes) {
           guides.add(path);
           owners.add(j);
           PathMeasure pm = new PathMeasure(path, false);
@@ -351,6 +412,7 @@ public class Main extends Activity {
           samples.add(pts);
         }
       }
+      complete = new boolean[word ? v.length() : guides.size()];
     }
 
     void paint(int color, float w) {
@@ -469,8 +531,8 @@ public class Main extends Activity {
       }
       paint(green, 0);
       c.drawCircle(pos[0], pos[1], 21, p);
-      label(c, numbers && complete[index] ? "✓" : "" + (index + 1), pos[0], pos[1], 26, white);
-      if ((numbers && complete[index]) || m.getLength() < 45) return;
+      label(c, complete[index] ? "✓" : "" + (index + 1), pos[0], pos[1], 26, white);
+      if (complete[index] || m.getLength() < 45) return;
       // Fractions along each stroke. Keep arrows off joins, turns and numbered dots.
       float[] stops = arrowStops(value().charAt(0), index, m.getLength());
       int count = stops.length;
@@ -563,13 +625,12 @@ public class Main extends Activity {
           label(c, "★", 503, 316, 50, 0xffc58200);
         }
       }
-      int base = word ? 624 : lower ? 629 : 708;
-      int mid = word ? (value().length() == 4 ? 542 : 521) : lower ? 454 : 498;
+
       paint(0xff687570, 2);
-      for (int y : new int[] {2 * mid - base, base}) c.drawLine(36, y, 684, y, p);
-      for (int x = 36; x < 684; x += 24) c.drawLine(x, mid, x + 11, mid, p);
+      for (int y : new int[] {headline, baseline}) c.drawLine(36, y, 684, y, p);
+      for (int x = 36; x < 684; x += 24) c.drawLine(x, midline, x + 11, midline, p);
       for (int i = 0; i < guides.size(); i++) {
-        paint(color(i), word ? 25 : lower ? 46 : 54);
+        paint(color(i), penWidth);
         c.drawPath(guides.get(i), p);
       }
       if (start >= 0) demo(c);
@@ -578,14 +639,14 @@ public class Main extends Activity {
           for (int j = 0; j < complete.length; j++) {
             if (complete[j]) label(c, "✓", centers[j], 744, 42, green);
           }
-        if (!word && !numbers) for (int i = 0; i < guides.size(); i++) hint(c, guides.get(i), i);
+
         c.save();
         c.clipRect(0, 216, 720, 780);
         paint(black, word ? 9 : 12);
         for (Path path : ink) c.drawPath(path, p);
         c.restore();
       }
-      if (numbers && start < 0) {
+      if (!word && start < 0) {
         for (int i = 0; i < guides.size(); i++) hint(c, guides.get(i), i);
         paint(0xffd0dad6, 8);
         c.drawLine(171, 766, 549, 766, p);
@@ -598,13 +659,9 @@ public class Main extends Activity {
           c,
           start >= 0
               ? "Watch the finger"
-              : numbers
-                  ? digitStatus()
-                  : word
-                      ? (won
-                          ? "Great job!  " + value()
-                          : "Trace each letter to make the picture bounce")
-                      : "Start at 1 and follow the arrows",
+              : !word
+                  ? strokeStatus()
+                  : won ? "Great job!  " + value() : "Trace each letter to make the picture bounce",
           360,
           804,
           word ? 22 : 24,
@@ -615,8 +672,8 @@ public class Main extends Activity {
       button(c, "Next  ›", 517, 855, 166, true);
     }
 
-    String digitStatus() {
-      if (won) return "★  Great job!  " + digit + "  ★";
+    String strokeStatus() {
+      if (won) return "★  Great job!  " + value() + "  ★";
       for (int i = 0; i < complete.length; i++) {
         if (!complete[i]) return "Follow stroke " + (i + 1) + " of " + complete.length;
       }
