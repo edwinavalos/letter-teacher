@@ -150,36 +150,33 @@ public class Main extends Activity {
           drawn.add(xy);
         }
       }
-      int covered = 0;
-      for (float[] group : samples) {
-        int count = 0;
+      // Aggregate guide samples by letter. A short missed mark or a stray pen
+      // stroke should not veto the rest of the child's work.
+      int[] hits = new int[complete.length], total = new int[complete.length];
+      for (int i = 0; i < samples.size(); i++) {
+        int letter = owners.get(i);
+        float[] group = samples.get(i);
         for (int k = 0; k < group.length; k += 2) {
+          total[letter]++;
           for (float[] xy : drawn) {
             float x = group[k] - xy[0], y = group[k + 1] - xy[1];
-            if (x * x + y * y < 16 * 16) {
-              count++;
+            if (x * x + y * y <= 24 * 24) {
+              hits[letter]++;
               break;
             }
           }
         }
-        if (count * 2 < group.length * .78) return;
       }
-      for (float[] xy : drawn) {
-        outer:
-        for (float[] group : samples)
-          for (int k = 0; k < group.length; k += 2) {
-            float x = group[k] - xy[0], y = group[k + 1] - xy[1];
-            if (x * x + y * y < 23 * 23) {
-              covered++;
-              break outer;
-            }
-          }
+      won = true;
+      for (int i = 0; i < complete.length; i++) {
+        complete[i] = total[i] > 0 && hits[i] * 5 >= total[i] * 3;
+        won &= complete[i];
       }
-      if (covered >= drawn.size() * .75) {
-        won = true;
-        reward = now();
-      }
+      if (won) reward = now();
     }
+
+    boolean[] complete;
+    float[] centers;
 
     void demo(Canvas c) {
       long time = now() - start;
@@ -271,6 +268,8 @@ public class Main extends Activity {
       owners.clear();
       samples.clear();
       String v = value();
+      complete = new boolean[v.length()];
+      centers = new float[v.length()];
       // Use the actual guide widths to keep narrow letters close to their neighbors.
       float[] widths = new float[v.length()];
       float total = 0;
@@ -285,6 +284,7 @@ public class Main extends Activity {
       float left = 360 - (total * size + gap * (v.length() - 1)) / 2;
       for (int j = 0; j < v.length(); j++) {
         float center = left + widths[j] * size / 2;
+        centers[j] = center;
         left += widths[j] * size + gap;
         int idx = word ? v.charAt(j) - 97 : n;
         for (String s : (word || lower ? small : letters)[idx].split("/")) {
@@ -514,6 +514,10 @@ public class Main extends Activity {
       }
       if (start >= 0) demo(c);
       else {
+        if (word)
+          for (int j = 0; j < complete.length; j++) {
+            if (complete[j]) label(c, "✓", centers[j], 744, 42, green);
+          }
         if (!word) for (int i = 0; i < guides.size(); i++) hint(c, guides.get(i), i);
         c.save();
         c.clipRect(0, 216, 720, 780);
@@ -643,10 +647,12 @@ public class Main extends Activity {
             start = reward = -1;
             won = false;
             ink.clear();
+            Arrays.fill(complete, false);
           } else if (pressed == 34) {
             start = reward = -1;
             won = false;
             if (!ink.isEmpty()) ink.remove(ink.size() - 1);
+            check();
           } else {
             if (word)
               wi =

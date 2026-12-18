@@ -10,7 +10,7 @@ Offline handwriting practice for Android tablets. Use a pen or finger to trace c
 - Check **Example** to hear the name and watch a finger trace each stroke. **Replay** repeats the demonstration. Start writing to take over immediately.
 - Choose **Words** and tap **Pick** to select cat, sun, fish, dog, moon, bee, frog, star, pig, or cake. Trace the word to make its picture bounce. Use **Undo** to retry a stroke or **Clear** to start over.
 
-The reward checks coverage of each guide and how much ink stays near the lines. It does not grade stroke order or recognize freehand spelling. The app keeps practice marks in memory only. It requests no network permissions.
+After each pen lift, a check appears under any letter with at least 60% of its guide points within 24 canvas units of ink. The whole word earns a reward once every letter is checked. Stray marks do not subtract points. It does not grade stroke order or recognize freehand spelling. The app keeps practice marks in memory only. It requests no network permissions.
 
 ## Build locally
 
@@ -29,7 +29,7 @@ The manifest supports Android 13 (API 33) and later and targets API 37. The app 
 1. In an emulator, launch the app and trace A. Verify Undo removes the last stroke.
 2. Switch to lowercase and check that g extends below the baseline and i includes a dot.
 3. Enable Example and replay a multi-stroke letter. Check that tapping the writing area stops the demonstration.
-4. Select cat. Trace only c and check that no reward appears. Finish a and t, including the crossbar, and check for the bounce and stars.
+4. Select cat. Trace only c and check that no reward appears. Finish a and t, and check for the bounce and stars.
 5. Clear the canvas and verify that the reward resets.
 
 ## Credits
