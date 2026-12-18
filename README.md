@@ -13,6 +13,16 @@ Offline handwriting practice for Android tablets. Use a pen or finger to trace c
 
 In Words mode, after each pen lift, a check appears under any letter with at least 60% of its guide points within 24 canvas units of ink. The whole word earns a reward once every letter is checked. Stray marks do not subtract points. It does not grade stroke order or recognize freehand spelling. The app keeps practice marks in memory only. It requests no network permissions.
 
+## Handwriting ruling
+
+The app uses a manuscript print style with a headline, dotted midline and baseline. The outside of each colored stroke meets the height limits. Crossbars and joins are centered on the relevant line.
+
+- Capitals span the full height. The A crossbar, K and Y joins, and M center meet the midline.
+- Short lowercase bodies sit between the midline and baseline. The tall parts of b, d, f, h, k, l and t reach the headline. The f and t bars cross at the midline.
+- The dots of i and j sit above the midline. Only the tails of g, j, p, q and y go below the baseline in lowercase practice.
+
+These choices use the [school letter formation guide](https://resources.finalsite.net/images/v1749647906/greenvale/kivj1rh7ieuxukkxdwql/RisingKindergartenSummerWork_2025.pdf#page=12) as a reference. The app uses three lines and leaves open space for tails.
+
 ## Build locally
 
 Use Bash, JDK 17, zip, Android SDK Platform 36.1 and Build Tools 37.0.0. Set ANDROID_HOME to the SDK directory if it differs from the default macOS location.
