@@ -35,23 +35,24 @@ public class Main extends Activity {
   // Each slash starts a new pen stroke. Coordinates are relative to the cap line.
   static final String[] letters = {
     "0 0 -178 420/0 0 178 420/-112 265 112 265",
-    "-135 0 -135 420/-135 0 C 210 -25 210 207 -135 198 C 250 170 250 449 -135 420",
-    "156 55 C -255 -220 -255 640 156 365",
+    "-135 0 -135 420/-135 0 -22 0 C 161 0 161 197 -22 197 -135 197 -9 197 C 197 197 197 420 -9 420"
+        + " -135 420",
+    "151 58 C 35 -68 -166 21 -166 210 C -166 399 35 488 151 362",
     "-140 0 -140 420/-140 0 C 285 -18 285 438 -140 420",
     "-130 0 -130 420/-130 0 140 0/-130 205 92 205/-130 420 140 420",
     "-130 0 -130 420/-130 0 140 0/-130 205 92 205",
-    "151 49 C -255 -205 -255 635 151 370 151 228 12 228",
+    "151 58 C 35 -68 -174 21 -174 210 C -174 399 35 488 151 362 151 228 18 228",
     "-151 0 -151 420/151 0 151 420/-151 210 151 210",
     "0 0 0 420/-111 0 111 0/-111 420 111 420",
-    "93 0 93 300 C 93 460 -135 460 -135 300/-72 0 190 0",
+    "80 0 80 300 C 80 460 -148 460 -148 300/-56 0 216 0",
     "-140 0 -140 420/148 0 -140 227/-78 178 158 420",
     "-120 0 -120 420 140 420",
-    "-182 420 -182 0 0 275 182 0 182 420",
-    "-155 420 -155 0 155 420 155 0",
+    "-182 0 -182 420/-182 0 0 275 182 0 182 420",
+    "-155 0 -155 420/-155 0 155 420/155 0 155 420",
     "0 0 C -238 0 -238 420 0 420 C 238 420 238 0 0 0",
-    "-125 0 -125 420/-125 0 C 240 -25 240 250 -125 225",
+    "-125 0 -125 420/-125 0 9 0 C 194 0 194 225 9 225 -125 225",
     "0 0 C -238 0 -238 420 0 420 C 238 420 238 0 0 0/50 308 198 445",
-    "-130 0 -130 420/-130 0 C 231 -25 231 239 -130 215/0 208 166 420",
+    "-130 0 -130 420/-130 0 7 0 C 189 0 189 215 7 215 -130 215/0 215 166 420",
     "137 55 C 34 -67 -198 34 -113 145 C -57 218 144 193 144 314 C 144 427 -54 463 -150 365",
     "-171 0 171 0/0 0 0 420",
     "-150 0 -150 275 C -150 469 150 469 150 275 150 0",
@@ -61,15 +62,19 @@ public class Main extends Activity {
     "-161 0 0 219/161 0 0 219 0 420",
     "-148 0 148 0 -148 420 148 420"
   };
-  static final String bowl = "105 210 C -181 156 -165 476 105 420";
+  // Keep the first dot off the downstroke so the loop direction is unambiguous.
+  static final String bowl =
+      "0 210 C -53 210 -96 257 -96 315 C -96 373 -53 420 0 420 C 53 420 96 373 96 315 C 96 257 53"
+          + " 210 0 210";
+  static final String rightBowl = "-96 315 C -96 175 96 175 96 315 C 96 455 -96 455 -96 315";
   static final String[] small = {
-    bowl + "/105 210 105 420",
-    "-105 0 -105 420/-105 245 C 177 60 174 529 -105 400",
-    "92 234 C -151 89 -151 540 92 396",
-    bowl + "/105 0 105 420",
+    bowl + "/96 210 96 420",
+    "-96 0 -96 420/" + rightBowl,
+    "82 243 C 24 176 -97 215 -97 315 C -97 415 24 454 82 387",
+    bowl + "/96 0 96 420",
     "-105 303 105 303 C 102 157 -105 186 -105 303 C -105 423 8 449 96 385",
     "109 36 C 65 -30 -35 -10 -35 91 -35 420/-122 210 76 210",
-    bowl + "/105 210 105 478 C 105 592 -49 605 -100 536",
+    bowl + "/96 210 96 478 C 96 585 -44 594 -91 535",
     "-102 0 -102 420/-102 310 C -102 177 102 177 102 293 102 420",
     "0 210 0 420/0 98 0 99",
     "40 210 40 488 C 40 575 -40 598 -95 540/40 98 40 99",
@@ -77,9 +82,9 @@ public class Main extends Activity {
     "0 0 0 420",
     "-180 210 -180 420/-180 293 C -180 180 0 180 0 292 0 420/0 293 C 0 180 180 180 180 292 180 420",
     "-102 210 -102 420/-102 310 C -102 177 102 177 102 293 102 420",
-    "0 210 C -145 210 -145 420 0 420 C 145 420 145 210 0 210",
-    "-105 210 -105 570/-105 245 C 177 60 174 529 -105 400",
-    bowl + "/105 210 105 570 165 521",
+    "0 210 C -132 210 -132 420 0 420 C 132 420 132 210 0 210",
+    "-96 210 -96 570/" + rightBowl,
+    bowl + "/96 210 96 570 157 519",
     "-75 210 -75 420/-75 312 C -75 242 -20 187 81 217",
     "80 235 C 18 178 -113 220 -66 280 C -32 326 90 293 83 365 C 78 429 -43 440 -88 388",
     "-17 65 -17 352 C -17 426 47 439 91 401/-106 210 85 210",
@@ -238,6 +243,24 @@ public class Main extends Activity {
       invalidate();
     }
 
+    int guideWidth(char ch) {
+      switch (ch) {
+        case 'i':
+        case 'l':
+          return 0;
+        case 'w':
+        case 'm':
+          return 360;
+        case 's':
+        case 'r':
+          return 170;
+        case 'f':
+          return 232;
+        default:
+          return 204;
+      }
+    }
+
     void load() {
       guides.clear();
       ink.clear();
@@ -248,8 +271,21 @@ public class Main extends Activity {
       owners.clear();
       samples.clear();
       String v = value();
+      // Use the actual guide widths to keep narrow letters close to their neighbors.
+      float[] widths = new float[v.length()];
+      float total = 0;
+      if (word) {
+        for (int j = 0; j < v.length(); j++) {
+          widths[j] = guideWidth(v.charAt(j));
+          total += widths[j];
+        }
+      }
       float size = word ? (v.length() == 4 ? .39f : .49f) : lower ? .83f : 1;
+      float gap = word ? Math.min(94, (610 - total * size) / (v.length() - 1)) : 0;
+      float left = 360 - (total * size + gap * (v.length() - 1)) / 2;
       for (int j = 0; j < v.length(); j++) {
+        float center = left + widths[j] * size / 2;
+        left += widths[j] * size + gap;
         int idx = word ? v.charAt(j) - 97 : n;
         for (String s : (word || lower ? small : letters)[idx].split("/")) {
           Scanner sc = new Scanner(s);
@@ -269,9 +305,7 @@ public class Main extends Activity {
           }
           Matrix mat = new Matrix();
           mat.setScale(size, size);
-          mat.postTranslate(
-              word ? 360 + (j - (v.length() - 1) / 2f) * (v.length() == 4 ? 161 : 208) : 360,
-              word ? 624 - 420 * size : lower ? 280 : 288);
+          mat.postTranslate(word ? center : 360, word ? 624 - 420 * size : lower ? 280 : 288);
           path.transform(mat);
           guides.add(path);
           owners.add(j);
@@ -311,6 +345,72 @@ public class Main extends Activity {
       label(c, s, x + w / 2, y + 34, 26, on ? white : black);
     }
 
+    float[] arrowStops(char ch, int stroke, float length) {
+      if (stroke == 0 && "adgq".indexOf(ch) >= 0) return new float[] {.23f, .53f};
+      switch (ch) {
+        case 'I':
+        case 'J':
+        case 'T':
+        case 'f':
+        case 't':
+          boolean crossbar = ch == 'T' ? stroke == 0 : stroke != 0;
+          if (crossbar) return new float[] {.78f};
+          break;
+        case 'k':
+          if (stroke == 1) return new float[] {.29f};
+        case 'd':
+        case 'b':
+        case 'h':
+          if (stroke == (ch == 'd' ? 1 : 0)) return new float[] {.38f};
+          break;
+        case 'a':
+        case 'g':
+        case 'q':
+          if (stroke == 1) return length < 200 ? new float[] {.53f} : new float[] {.34f, .81f};
+          break;
+        case 'm':
+        case 'n':
+        case 'r':
+          if (stroke == 0) return new float[] {.77f};
+          if (ch == 'm') return new float[] {.32f, .84f};
+          break;
+        case 'p':
+          if (stroke == 0) return new float[] {.68f};
+          break;
+        case 'x':
+          return new float[] {.28f};
+        case 'v':
+        case 'y':
+          if (ch == 'v' || stroke == 1) return new float[] {.29f, .78f};
+          break;
+        case 'V':
+          return new float[] {.23f, .75f};
+        case 'N':
+          if (stroke == 1) return new float[] {.33f, .68f};
+          break;
+        case 'M':
+          if (stroke == 1) return new float[] {.19f, .46f, .82f};
+          break;
+        case 'W':
+        case 'w':
+          return new float[] {.16f, .4f, .61f, .86f};
+        case 'Z':
+        case 'z':
+          return new float[] {.15f, .5f, .87f};
+        case 'B':
+          if (stroke == 1) return new float[] {.15f, .36f, .65f, .87f};
+          break;
+        case 'P':
+        case 'R':
+          if (stroke == 1) return new float[] {.25f, .7f};
+          break;
+      }
+      int count = Math.max(1, Math.round(length / 270));
+      float[] result = new float[count];
+      for (int i = 0; i < count; i++) result[i] = (i + .58f) / count;
+      return result;
+    }
+
     void hint(Canvas c, Path path, int index) {
       PathMeasure m = new PathMeasure(path, false);
       float[] pos = new float[2], t = new float[2];
@@ -327,9 +427,11 @@ public class Main extends Activity {
       c.drawCircle(pos[0], pos[1], 21, p);
       label(c, "" + (index + 1), pos[0], pos[1], 26, white);
       if (m.getLength() < 45) return;
-      int count = Math.max(1, Math.round(m.getLength() / 270));
+      // Fractions along each stroke. Keep arrows off joins, turns and numbered dots.
+      float[] stops = arrowStops(value().charAt(0), index, m.getLength());
+      int count = stops.length;
       for (int i = 0; i < count; i++) {
-        m.getPosTan((i + .58f) * m.getLength() / count, pos, t);
+        m.getPosTan(stops[i] * m.getLength(), pos, t);
         c.save();
         c.translate(pos[0], pos[1]);
         c.rotate((float) Math.toDegrees(Math.atan2(t[1], t[0])));
