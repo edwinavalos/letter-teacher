@@ -1,16 +1,17 @@
 # Letter Trail
 
-Offline handwriting practice for Android tablets. Use a pen or finger to trace colorful letters, watch the strokes, and practice ten short English words.
+Offline handwriting practice for Android tablets. Use a pen or finger to trace colorful letters and digits, watch the strokes, and practice ten short English words.
 
-<img src="docs/lowercase.png" width="310" alt="Lowercase a with numbered strokes"> <img src="docs/example.png" width="310" alt="A moving hand demonstrates how to trace cat">
+<img src="docs/digit.png" width="310" alt="The example hand draws five">
 
 ## Practice
 
 - Choose **ABC** or **abc** to practice all 26 letters in either case. Numbers mark the starts and arrows show direction. Tap **A – Z** or **a – z** to jump to a letter.
+- Choose **123** for numbers. Select a digit with **0 – 9** or use **Next** and **Back**. Each prompt says “Draw the number…” and **Hear it** repeats it. A progress bar and a check on each completed stroke show what is left. Each stroke needs 72% coverage after lifting the pen. Multiple attempts count together, in any order.
 - Check **Example** to hear the name and watch a finger trace each stroke. **Replay** repeats the demonstration. Start writing to take over immediately.
 - Choose **Words** and tap **Pick** to select cat, sun, fish, dog, moon, bee, frog, star, pig, or cake. Trace the word to make its picture bounce. Use **Undo** to retry a stroke or **Clear** to start over.
 
-After each pen lift, a check appears under any letter with at least 60% of its guide points within 24 canvas units of ink. The whole word earns a reward once every letter is checked. Stray marks do not subtract points. It does not grade stroke order or recognize freehand spelling. The app keeps practice marks in memory only. It requests no network permissions.
+In Words mode, after each pen lift, a check appears under any letter with at least 60% of its guide points within 24 canvas units of ink. The whole word earns a reward once every letter is checked. Stray marks do not subtract points. It does not grade stroke order or recognize freehand spelling. The app keeps practice marks in memory only. It requests no network permissions.
 
 ## Build locally
 
@@ -31,6 +32,7 @@ The manifest supports Android 13 (API 33) and later and targets API 37. The app 
 3. Enable Example and replay a multi-stroke letter. Check that tapping the writing area stops the demonstration.
 4. Select cat. Trace only c and check that no reward appears. Finish a and t, and check for the bounce and stars.
 5. Clear the canvas and verify that the reward resets.
+6. In **123**, choose 5. Trace the downstroke and curve, then add the top bar. Check that the star message appears only after both strokes. Undo the bar and check that the prompt returns to stroke 2.
 
 ## Credits
 

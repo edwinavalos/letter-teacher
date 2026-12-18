@@ -96,6 +96,23 @@ public class Main extends Activity {
     "-98 210 98 210 -98 420 98 420"
   };
 
+  // Slashes separate pen lifts. These paths drive hints, examples and scoring.
+  static final String[] digits = {
+    "0 0 C -190 0 -190 420 0 420 C 190 420 190 0 0 0",
+    "-78 78 0 0 0 420",
+    "-140 110 C -132 -44 129 -39 129 103 C 129 196 28 242 -146 420 151 420",
+    "-123 55 C -24 -49 133 4 120 113 C 114 178 60 202 -28 202 C 72 202 144 229 137 315 C 129 432"
+        + " -58 462 -143 357",
+    "64 0 -154 284 153 284/80 0 80 420",
+    "-108 0 -108 187 C 11 131 141 174 141 293 C 141 427 -29 466 -137 368/-108 0 128 0",
+    "93 0 C -30 57 -146 178 -139 303 C -132 460 137 464 137 291 C 137 143 -98 138 -139 281",
+    "-149 0 148 0 -57 420",
+    "0 0 C -149 0 -168 142 0 205 C 185 275 155 420 0 420 C -155 420 -185 275 0 205 C 168 142 149 0"
+        + " 0 0",
+    "124 115 C 124 -39 -124 -39 -124 115 C -124 269 124 269 124 115/124 115 C 124 243 72 351 -52"
+        + " 420"
+  };
+
   class Pad extends View {
     final int black = 0xff111916, green = 0xff125849, white = Color.WHITE;
     Paint p = new Paint(3);
@@ -117,7 +134,9 @@ public class Main extends Activity {
     final String[] pictures = {"🐱", "☀️", "🐟", "🐶", "🌙", "🐝", "🐸", "⭐", "🐷", "🎂"};
     final int[] colors = {0xffef8579, 0xff63b9ec, 0xfff3b83d, 0xffae90eb, 0xff53c69b, 0xffef85b2};
     boolean lower, word, example, won;
-    int wi;
+    int wi, digit = 1;
+    boolean numbers;
+    int coverage;
     long start = -1, reward = -1;
     final ArrayList<PathMeasure> measures = new ArrayList<>();
     final ArrayList<Integer> owners = new ArrayList<>();
@@ -132,15 +151,17 @@ public class Main extends Activity {
     }
 
     String value() {
-      return word ? words[wi] : "" + (char) ((lower ? 97 : 65) + n);
+      return numbers
+          ? Integer.toString(digit)
+          : word ? words[wi] : "" + (char) ((lower ? 97 : 65) + n);
     }
 
     int color(int i) {
-      return colors[(word ? wi + owners.get(i) : n) % colors.length];
+      return colors[(numbers ? digit : word ? wi + owners.get(i) : n) % colors.length];
     }
 
     void check() {
-      if (!word || won) return;
+      if ((!word && !numbers) || won) return;
       ArrayList<float[]> drawn = new ArrayList<>();
       for (Path path : ink) {
         PathMeasure pm = new PathMeasure(path, false);
@@ -154,7 +175,7 @@ public class Main extends Activity {
       // stroke should not veto the rest of the child's work.
       int[] hits = new int[complete.length], total = new int[complete.length];
       for (int i = 0; i < samples.size(); i++) {
-        int letter = owners.get(i);
+        int letter = numbers ? i : owners.get(i);
         float[] group = samples.get(i);
         for (int k = 0; k < group.length; k += 2) {
           total[letter]++;
@@ -167,11 +188,16 @@ public class Main extends Activity {
           }
         }
       }
+      int matched = 0, possible = 0;
       won = true;
       for (int i = 0; i < complete.length; i++) {
-        complete[i] = total[i] > 0 && hits[i] * 5 >= total[i] * 3;
+        int target = (int) Math.ceil(total[i] * (numbers ? .72 : .60));
+        complete[i] = target > 0 && hits[i] >= target;
+        matched += Math.min(hits[i], target);
+        possible += target;
         won &= complete[i];
       }
+      coverage = 100 * matched / Math.max(1, possible);
       if (won) reward = now();
     }
 
@@ -232,7 +258,9 @@ public class Main extends Activity {
               Main.this,
               getResources()
                   .getIdentifier(
-                      word ? "word_" + value() : "letter_" + (char) (97 + n),
+                      numbers
+                          ? "digit" + digit
+                          : word ? "word_" + value() : "letter_" + (char) (97 + n),
                       "raw",
                       getPackageName()));
       if (voice != null) voice.start();
@@ -268,7 +296,8 @@ public class Main extends Activity {
       owners.clear();
       samples.clear();
       String v = value();
-      complete = new boolean[v.length()];
+      coverage = 0;
+      complete = new boolean[numbers ? digits[digit].split("/").length : v.length()];
       centers = new float[v.length()];
       // Use the actual guide widths to keep narrow letters close to their neighbors.
       float[] widths = new float[v.length()];
@@ -287,7 +316,8 @@ public class Main extends Activity {
         centers[j] = center;
         left += widths[j] * size + gap;
         int idx = word ? v.charAt(j) - 97 : n;
-        for (String s : (word || lower ? small : letters)[idx].split("/")) {
+        for (String s :
+            (numbers ? digits[digit] : (word || lower ? small : letters)[idx]).split("/")) {
           Scanner sc = new Scanner(s);
           Path path = new Path();
           path.moveTo(sc.nextInt(), sc.nextInt());
@@ -348,6 +378,20 @@ public class Main extends Activity {
     float[] arrowStops(char ch, int stroke, float length) {
       if (stroke == 0 && "adgq".indexOf(ch) >= 0) return new float[] {.23f, .53f};
       switch (ch) {
+        case '1':
+          return new float[] {.12f, .46f, .83f};
+        case '2':
+          return new float[] {.16f, .48f, .84f};
+        case '3':
+          return new float[] {.18f, .38f, .62f, .86f};
+        case '4':
+          return stroke == 0 ? new float[] {.28f, .73f} : new float[] {.38f, .87f};
+        case '5':
+          return stroke == 0 ? new float[] {.15f, .44f, .80f} : new float[] {.68f};
+        case '7':
+          return new float[] {.2f, .57f, .86f};
+        case '8':
+          return new float[] {.13f, .36f, .63f, .87f};
         case 'I':
         case 'J':
         case 'T':
@@ -425,8 +469,8 @@ public class Main extends Activity {
       }
       paint(green, 0);
       c.drawCircle(pos[0], pos[1], 21, p);
-      label(c, "" + (index + 1), pos[0], pos[1], 26, white);
-      if (m.getLength() < 45) return;
+      label(c, numbers && complete[index] ? "✓" : "" + (index + 1), pos[0], pos[1], 26, white);
+      if ((numbers && complete[index]) || m.getLength() < 45) return;
       // Fractions along each stroke. Keep arrows off joins, turns and numbered dots.
       float[] stops = arrowStops(value().charAt(0), index, m.getLength());
       int count = stops.length;
@@ -449,15 +493,25 @@ public class Main extends Activity {
       dy = (getHeight() - 960 * scale) / 2;
       c.translate(dx, dy);
       c.scale(scale, scale);
-      android.graphics.drawable.Drawable icon = getDrawable(R.drawable.pencil);
-      icon.setBounds(36, 37, 86, 87);
-      icon.draw(c);
-      button(c, "ABC", 108, 28, 108, !word && !lower);
-      button(c, "abc", 228, 28, 108, !word && lower);
-      button(c, "Words", 348, 28, 148, word);
-      button(c, grid ? "Close" : word ? "Pick" : lower ? "a – z" : "A – Z", 524, 28, 158, false);
+      button(c, "ABC", 36, 28, 102, !word && !lower && !numbers);
+      button(c, "abc", 150, 28, 102, lower);
+      button(c, "Words", 264, 28, 126, word);
+      button(c, "123", 402, 28, 102, numbers);
+      button(
+          c,
+          grid ? "Close" : numbers ? "0 – 9" : word ? "Pick" : lower ? "a – z" : "A – Z",
+          524,
+          28,
+          158,
+          false);
       if (grid) {
-        label(c, word ? "Choose a word" : "Choose a letter", 360, 163, 34, black);
+        label(
+            c,
+            numbers ? "Choose a number" : word ? "Choose a word" : "Choose a letter",
+            360,
+            163,
+            34,
+            black);
         if (word) {
           for (int i = 0; i < words.length; i++)
             button(
@@ -468,19 +522,25 @@ public class Main extends Activity {
                 310,
                 wi == i);
         } else
-          for (int i = 0; i < 26; i++)
+          for (int i = 0; i < (numbers ? 10 : 26); i++)
             button(
                 c,
-                "" + (char) ((lower ? 97 : 65) + i),
+                numbers ? Integer.toString(i) : "" + (char) ((lower ? 97 : 65) + i),
                 40 + i % 5 * 132,
                 220 + i / 5 * 116,
                 112,
-                n == i);
+                (numbers ? digit : n) == i);
         return;
       }
       paint(black, 2);
       c.drawLine(36, 120, 684, 120, p);
-      label(c, "Trace " + value(), word ? 130 : 107, 173, word ? 30 : 36, black);
+      label(
+          c,
+          (numbers ? "Draw " : "Trace ") + value(),
+          word ? 130 : 107,
+          173,
+          word ? 30 : 36,
+          black);
       paint(green, example ? 0 : 3);
       c.drawRoundRect(277, 155, 313, 191, 7, 7, p);
       if (example) {
@@ -518,22 +578,33 @@ public class Main extends Activity {
           for (int j = 0; j < complete.length; j++) {
             if (complete[j]) label(c, "✓", centers[j], 744, 42, green);
           }
-        if (!word) for (int i = 0; i < guides.size(); i++) hint(c, guides.get(i), i);
+        if (!word && !numbers) for (int i = 0; i < guides.size(); i++) hint(c, guides.get(i), i);
         c.save();
         c.clipRect(0, 216, 720, 780);
         paint(black, word ? 9 : 12);
         for (Path path : ink) c.drawPath(path, p);
         c.restore();
       }
+      if (numbers && start < 0) {
+        for (int i = 0; i < guides.size(); i++) hint(c, guides.get(i), i);
+        paint(0xffd0dad6, 8);
+        c.drawLine(171, 766, 549, 766, p);
+        if (coverage > 0) {
+          paint(green, 8);
+          c.drawLine(171, 766, 171 + 3.78f * coverage, 766, p);
+        }
+      }
       label(
           c,
           start >= 0
               ? "Watch the finger"
-              : word
-                  ? (won
-                      ? "Great job!  " + value()
-                      : "Trace each letter to make the picture bounce")
-                  : "Start at 1 and follow the arrows",
+              : numbers
+                  ? digitStatus()
+                  : word
+                      ? (won
+                          ? "Great job!  " + value()
+                          : "Trace each letter to make the picture bounce")
+                      : "Start at 1 and follow the arrows",
           360,
           804,
           word ? 22 : 24,
@@ -544,8 +615,21 @@ public class Main extends Activity {
       button(c, "Next  ›", 517, 855, 166, true);
     }
 
+    String digitStatus() {
+      if (won) return "★  Great job!  " + digit + "  ★";
+      for (int i = 0; i < complete.length; i++) {
+        if (!complete[i]) return "Follow stroke " + (i + 1) + " of " + complete.length;
+      }
+      return "";
+    }
+
     int hit(float x, float y) {
-      if (y >= 28 && y <= 96 && x >= 108 && x <= 496) return x < 222 ? 36 : x < 342 ? 37 : 38;
+      if (y >= 28 && y <= 96) {
+        if (x >= 36 && x <= 138) return 36;
+        if (x >= 150 && x <= 252) return 37;
+        if (x >= 264 && x <= 390) return 38;
+        if (x >= 402 && x <= 504) return 40;
+      }
       if (!grid && y >= 139 && y <= 207 && x >= 255 && x <= 480) return 39;
       if (x >= 524 && x <= 682 && y >= 28 && y <= 96) return 30;
       if (grid) {
@@ -556,7 +640,7 @@ public class Main extends Activity {
           }
           return -1;
         }
-        for (int i = 0; i < 26; i++) {
+        for (int i = 0; i < (numbers ? 10 : 26); i++) {
           float a = x - 40 - i % 5 * 132, b = y - 220 - i / 5 * 116;
           if (a >= 0 && a <= 112 && b >= 0 && b <= 68) return i;
         }
@@ -634,6 +718,7 @@ public class Main extends Activity {
             if (example) say();
             else start = -1;
           } else if (pressed >= 36) {
+            numbers = pressed == 40;
             word = pressed == 38;
             lower = pressed == 37;
             grid = false;
@@ -647,6 +732,7 @@ public class Main extends Activity {
             start = reward = -1;
             won = false;
             ink.clear();
+            coverage = 0;
             Arrays.fill(complete, false);
           } else if (pressed == 34) {
             start = reward = -1;
@@ -654,7 +740,8 @@ public class Main extends Activity {
             if (!ink.isEmpty()) ink.remove(ink.size() - 1);
             check();
           } else {
-            if (word)
+            if (numbers) digit = pressed < 10 ? pressed : (digit + (pressed == 32 ? 9 : 1)) % 10;
+            else if (word)
               wi =
                   pressed < 26
                       ? pressed
