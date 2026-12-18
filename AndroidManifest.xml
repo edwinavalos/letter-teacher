@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.lettertrail" android:versionCode="2" android:versionName="1.1">
+<uses-sdk android:minSdkVersion="33" android:targetSdkVersion="37"/>
+<application android:label="Letter Trail" android:icon="@drawable/pencil" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false">
+<activity android:name=".Main" android:exported="true" android:screenOrientation="portrait">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+</activity></application></manifest>
