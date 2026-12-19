@@ -1,5 +1,7 @@
 # Letter Trail
 
+> **Archived standalone app.** This game is now maintained in [ALL (Amos Labs Learning)](https://github.com/edwinavalos/ALL). See the [current game source](https://github.com/edwinavalos/ALL/tree/main/src/letter-teacher) and use the ALL repository for issues and updates.
+
 Offline handwriting practice for Android tablets. Use a pen or finger to trace colorful letters and digits, watch the strokes, and practice ten short English words.
 
 <img src="docs/lowercase.png" width="310" alt="Lowercase a between the midline and baseline">
