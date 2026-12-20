@@ -50,4 +50,4 @@ The manifest supports Android 13 (API 33) and later and targets API 37. The app 
 
 The offline voice clips were synthesized with Kokoro Heart (af_heart) at 0.95× speed. Pictures use the device's emoji font.
 
-[MIT license](LICENSE)
+[MITNC-1.0 license](LICENSE)
